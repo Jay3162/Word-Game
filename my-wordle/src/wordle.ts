@@ -1,3 +1,8 @@
+export interface WordCheckResult {
+  scores: number[];
+  letters: string[];
+}
+
 export function wordChecker(word: string, guess: string) {
     let guessArr = guess.split("");
     let solutionArr = word.split("")
@@ -13,7 +18,7 @@ export function wordChecker(word: string, guess: string) {
     }
 
     for (let i = 0; i < guess.length; i++) {
-        console.log("tile", i, solutionArr[i].indexOf(guessArr[i]))
+        // console.log("tile", i, solutionArr[i].indexOf(guessArr[i]))
         let toMatch = solutionArr.indexOf(guessArr[i])
         if (toMatch != -1) {
             toPaint[i] = guessArr[i]
@@ -23,9 +28,9 @@ export function wordChecker(word: string, guess: string) {
         
     }
 
-    console.log("solutionArr", solutionArr)
-    console.log("result", result)
-    console.log("toPaint", toPaint)
+    // console.log("solutionArr", solutionArr)
+    // console.log("result", result)
+    // console.log("toPaint", toPaint)
 
     return {
         scores: result,

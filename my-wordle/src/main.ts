@@ -2,6 +2,31 @@ import './style.css'
 import { wordChecker } from './wordle.ts'
 import { type GameState } from './type.ts';
 
+const getWord = async () => {
+    try {
+        let request = await fetch("https://api.datamuse.com/words?ml=ocean&sp=?????&max=1", { "headers": {"content-type": "application/json"}, method: "GET"})
+
+        let response = await request.json()
+
+        return response;
+    } catch(e) {
+        console.log(e)
+    }
+
+}
+
+const showWord = async () => {
+    let result = await getWord()
+    console.log(result[0].word)
+    return result[0].word;
+}
+
+showWord();
+
+let myWord = showWord()
+
+console.log("myWord", myWord)
+
 let state: GameState = {
   solution: "squid",
   guesses: [],
@@ -26,19 +51,46 @@ let gameBoard = document.querySelector<Element>(".tile-wrapper");
 guessSubmit?.addEventListener("submit", (e) => {
   e.preventDefault();
   let userGuess = getRowInput.value;
-  console.log("row input", userGuess);
-  wordChecker("squid", userGuess)
-  state.guesses = wordChecker(state.solution, userGuess).letters
+
+  let currentResult = wordChecker(state.solution, userGuess);
+  state.guesses.push(currentResult)
   state.currentAttempt += 1;
   state.currentGuess = userGuess;
   if (state.currentAttempt >= 6) {
     state.isGameOver = true;
   }
-  let score = wordChecker(state.solution, userGuess).scores;
-  console.log("score", score)
-  console.log("state", state)
-  let newRow = `<div class="board-row">${state.guesses}</div>`
-  gameBoard?.insertAdjacentHTML("afterend", newRow);
+  
+  console.log("state.guesses", currentResult)
+  let temp;
+  let newRow;
+  console.log("length", userGuess.length)
+  if (userGuess.length == 5) {
+    newRow = document.createElement("div");
+    newRow.classList.add("board-row")
+    for (let j = 0; j < currentResult.letters.length; j++) {
+      if (currentResult.scores[j] == 0) {
+        temp = document.createElement("p");
+        temp.classList.add("board-empty");
+        temp.classList.add("el");
+        newRow.appendChild(temp);
+        temp = "";
+      } else if (currentResult.scores[j] == 1) {
+        temp = `<p class="board-letter el">${currentResult.letters[j]}</p>`;
+        newRow.insertAdjacentHTML("beforeend", temp);
+        temp = "";
+      } else {
+        temp = `<p class="board-letter-2 el">${currentResult.letters[j]}</p>`;
+        newRow.insertAdjacentHTML("beforeend", temp);
+        temp = "";
+      }
+    }
+    gameBoard?.appendChild(newRow);
+    newRow = "";
+  } else {
+    alert("enter a 5 letter word please")
+  }
+    
+
   if (state.solution == state.currentGuess) {
     state.isGameOver = true;
     state.hasWon = true;
